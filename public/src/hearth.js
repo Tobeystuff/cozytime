@@ -12,6 +12,33 @@ function lightMap(radius, colors) {
   return canvas
 }
 
+const flameAnchors = [
+      [569, .49, 13, 1.1],[581,.76,16,2.1],[593,.62,16,3.8],
+      [606,1,18,1.8],[620,.82,14,2.8],[632,.55,13,5.3],[642,.42,10,6.1]
+    ]
+
+function drawFireTongues(ctx,t,fire,flicker) {
+  // Each tongue tapers and curls with height. Light cores remain rooted
+  // on the logs while the hotter tips split and shed sparks.
+  const palette=['#a52708','#ea3d06','#ff7b07','#ffbd17','#fff052','#fffbd3']
+  for(let layer=0;layer<palette.length;layer++) {
+    ctx.fillStyle=palette[layer]
+    for (const [anchor,scale,phaseWidth,phase] of flameAnchors) {
+      const x=606+(anchor-606)*(.4+.6*fire)
+      const y=431-(x-555)*.38
+      const surge=1+.14*Math.sin(t*6+phase*5)+.09*Math.sin(t*10+phase)+.1*flicker
+      const height=(6+fire*74)*scale*surge*(1-layer*.147)
+      const width=phaseWidth*Math.sqrt(fire)*(1-layer*.157)
+      for(let h=0; h<height; h+=3) {
+        const v=h/height
+        const sway= v*(5*Math.sin(phase+t*4-h*.13)+3*Math.sin(t*7-h*.08))
+        const span=width*(1-v**1.2)*(1+.22*Math.sin(h*.37+t*9+phase))
+        ctx.fillRect(Math.round((x+sway-span)/2)*2,Math.round((y-h)/3)*3,Math.max(2,Math.round(span)*2),3)
+      }
+    }
+  }
+}
+
 class Hearth {
   constructor() {
     this.shade = lightMap(514, [[0,'#090d22cd'],[.38,'#0d10269e'],[.74,'#13122b60'],[1,'#11112b00']])
@@ -27,10 +54,6 @@ class Hearth {
     this.embers = Array.from({length:24}, () => ({
       x: 564 + Math.random()*77, phase: Math.random(), rate: .35+Math.random()*.61
     }))
-    this.tongues = [
-      [569, .49, 13, 1.1],[581,.76,16,2.1],[593,.62,16,3.8],
-      [606,1,18,1.8],[620,.82,14,2.8],[632,.55,13,5.3],[642,.42,10,6.1]
-    ]
     this.smoke = document.createElement('canvas')
     this.flue = {x:546,y:100}
     this.smoke.width = 180
@@ -154,25 +177,7 @@ class Hearth {
       ctx.fillRect(x,y,3+i%5,2+i%4)
     }
     ctx.globalAlpha=Math.min(1,fire*5)
-    // Each tongue tapers and curls with height. Light cores remain rooted
-    // on the logs while the hotter tips split and shed sparks.
-    const palette=['#a52708','#ea3d06','#ff7b07','#ffbd17','#fff052','#fffbd3']
-    for(let layer=0;layer<palette.length;layer++) {
-      ctx.fillStyle=palette[layer]
-      for (const [anchor,scale,phaseWidth,phase] of this.tongues) {
-        const x=606+(anchor-606)*(.4+.6*fire)
-        const y=431-(x-555)*.38
-        const surge=1+.14*Math.sin(t*6+phase*5)+.09*Math.sin(t*10+phase)+.1*flicker
-        const height=(6+fire*74)*scale*surge*(1-layer*.147)
-        const width=phaseWidth*Math.sqrt(fire)*(1-layer*.157)
-        for(let h=0; h<height; h+=3) {
-          const v=h/height
-          const sway= v*(5*Math.sin(phase+t*4-h*.13)+3*Math.sin(t*7-h*.08))
-          const span=width*(1-v**1.2)*(1+.22*Math.sin(h*.37+t*9+phase))
-          ctx.fillRect(Math.round((x+sway-span)/2)*2,Math.round((y-h)/3)*3,Math.max(2,Math.round(span)*2),3)
-        }
-      }
-    }
+    drawFireTongues(ctx,t,fire,flicker)
     // The front log silhouettes the bases of the flames.
     for(let n=0;n<91;n+=3) {
       const y=433-Math.floor(n*.38)

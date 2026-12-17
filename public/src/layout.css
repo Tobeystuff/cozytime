@@ -29,17 +29,30 @@ main {
   place-items: center;
   container-type: size;
 }
-.cabin {
+.scene-view {
   position: relative;
+  width: min(var(--span, 100cqw), calc(100cqh * var(--aspect)));
+}
+.scene-view[data-scene="forest-cabin"] {
   /* Always contain the full height. Only peripheral forest can leave
      the screen, with a minimum 2% margin outside the edge of the deck. */
-  width: min(136cqw, calc(100cqh * 1536 / 866));
+  --span: 136cqw;
 }
-canvas {
+.scene-view canvas {
   display: block;
   width: 100%;
   height: auto;
+}
+.scene-view[data-scene="forest-cabin"] canvas {
   mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
+}
+.scene-view[data-scene="firewatch-tower"] {
+  container-type: inline-size;
+  /* Soften only the cut ends of the supports at the bottom of the artwork. */
+  mask-image: linear-gradient(to bottom, black 87%, #000c 92%, transparent);
+}
+.scene-view[data-scene="firewatch-tower"] canvas {
+  mask-size: 100% 100%;
 }
 button.fixture {
   position: absolute;
@@ -48,6 +61,20 @@ button.fixture {
   min-height: 40px;
   border-radius: 40%;
   background: transparent;
+}
+/* Divide the two adjacent touch targets halfway between their centres. */
+@container (width < 760px) {
+  .scene-view[data-scene="firewatch-tower"] .fixture { min-width: 40px }
+  .scene-view .radio {
+    /* Keep the adjacent lantern and desk lamp reachable on small phones. */
+    clip-path: inset(max(0px, 20px - 3.1cqw) 0 0 max(0px, 20px - 2.8cqw));
+  }
+  .fixture[aria-label="Desk lamp"] {
+    clip-path: polygon(0 0, 4.6cqw 0, 100% calc(100% - 4.6cqw), 100% 100%, 0 100%);
+  }
+  .fixture[aria-label="Hanging lantern"] {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, calc(100% - 4.6cqw) 100%, 0 4.6cqw);
+  }
 }
 .desk {
   width: var(--frame);
@@ -71,7 +98,60 @@ button.fixture {
 .preferences #settings { width: 44px; height: 44px; filter: drop-shadow(0 2px 4px #05081a) }
 .preferences #settings img { width: clamp(29px, 2.45vw, 39px) }
 .preferences #settings:hover, .preferences #settings[aria-expanded=true] { filter: brightness(1.3) }
-.master-label { margin: 16px 0 2px; color: #d3caef; font-size: 14px }
+.preferences #visibility {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  width: 44px;
+  height: 44px;
+  color: #b8add7;
+  filter: drop-shadow(0 2px 4px #05081a);
+}
+#visibility svg { width: clamp(24px, 2vw, 32px) }
+#visibility:hover { color: #eee8ff }
+#settings[aria-expanded=true] + #visibility { visibility: hidden }
+main.ui-hidden { padding-bottom: env(safe-area-inset-bottom) }
+.ui-hidden .desk { display: none }
+.ui-hidden #settings { visibility: hidden }
+.ui-hidden #visibility { opacity: 0 }
+.ui-hidden #visibility:focus-visible { opacity: 1 }
+@media (prefers-reduced-motion: no-preference) {
+  .ui-hidden #visibility { transition: opacity .55s }
+}
+.master-label, .scene-label { margin: 16px 0 2px; color: #d3caef; font-size: 14px }
+.scene-label { margin: 10px 0 8px }
+.scene-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.scene-options button {
+  position: relative;
+  overflow: hidden;
+  background: #101326;
+  border: 2px solid #494669;
+  border-radius: 9px;
+  padding-bottom: 7px;
+  font-size: clamp(11px, 4.85cqw, 13px);
+  font-weight: 500;
+}
+.scene-options canvas { display: block; width: 100%; margin-bottom: 6px }
+.scene-options button[aria-pressed=true] {
+  background: #3a3363;
+  border-color: #bca9ff;
+  color: #fff;
+}
+.scene-options button[aria-pressed=true]::after {
+  content: '';
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #cabbff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23201a39' d='M4 9h3v2h2V9h2V7h2V5h3v4h-2v2h-2v2h-2v2H7v-2H5v-2H4z'/%3E%3C/svg%3E");
+  box-shadow: 0 0 0 2px #12132b;
+}
 .master {
   display: flex;
   align-items: center;
@@ -119,6 +199,11 @@ h2 { font-size: 17px; font-weight: 600 }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   main { padding-bottom: max(3svh, env(safe-area-inset-bottom)) }
+  #panel { padding-block: 6px 10px }
+  .scene-options canvas { height: 44px; object-fit: cover; margin-bottom: 3px }
+  .scene-options button { padding-bottom: 4px }
+  .master-label, .scene-label, #panel label, .master { margin-block: 4px }
+  .reset { padding: 7px }
 }
 @media (max-height: 355px) and (orientation: landscape) {
   :root { --frame: min(94vw, 129svh) }

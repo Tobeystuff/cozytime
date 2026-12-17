@@ -6,6 +6,16 @@ class MixPreferences {
     this.environment = environment
   }
 
+  loadScene() {
+    try { return localStorage.getItem('ambient-pixel-world.scene') }
+    catch { return null }
+  }
+
+  saveScene(id) {
+    try { localStorage.setItem('ambient-pixel-world.scene',id) }
+    catch { /* The current session can still switch scenes. */ }
+  }
+
   // Discoveries belong to the scene and survive a reset of audio levels.
   discovered(name) {
     try { return localStorage.getItem(this.key+'.discovery.'+name)==='1' }
@@ -22,7 +32,7 @@ class MixPreferences {
     try { data = JSON.parse(localStorage.getItem(this.key+'.weather')) } catch {}
     return {
       mode: data?.mode === 'snow' ? 'snow' : 'rain',
-      volume: Number.isFinite(data?.volume) ? Math.min(100,Math.max(0,Math.round(data.volume))) : 100,
+      volume: Number.isFinite(data?.volume) ? Math.min(100,Math.max(0,Math.round(data.volume))) : 0,
       muted: data?.muted === true,
       coverage: Number.isFinite(data?.coverage) ? Math.min(1,Math.max(0,data.coverage)) : 0
     }

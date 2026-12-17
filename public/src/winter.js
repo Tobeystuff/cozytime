@@ -46,37 +46,30 @@ class WinterWeather {
     }
   }
 
-  update(base,dt,reduced,wind) {
+  update(dt,reduced,wind) {
     this.advance()
     const delta=this.intensity-this.fall
     this.fall+=reduced || Math.abs(delta)<.002 ? delta : delta*(1-Math.exp(-dt*3.2))
     if(this.fall) this.drift+=dt*wind*1.17
-    if(!this.state.coverage) {
-      this.pack=null
-      return base
-    }
-    this.pack ??= new Snowpack()
-    return this.pack.compose(base,this.state.coverage)
   }
 
   // Bounded pools with independent depth, drag and lateral sway. Clip to
   // the existing exterior and glass masks before drawing any flakes.
-  draw(ctx,time,wind,glass) {
+  draw(ctx,time,wind,area) {
     if(!this.fall) return
-    const width=glass?476:1536, height=glass?342:730
-    const density=(glass?178:780)*this.fall**1.43
+    const {width,height,start}=area
+    const density=area.count*this.fall**1.43
     const count=Math.ceil(density)
-    const start=glass?498:0
     for(let i=0;i<count;i++) {
-      const flake=this.flakes[start+i]
+      const flake=this.flakes[(start+i)%this.flakes.length]
       const {x,y,speed,phase,layer}=flake
       const wave=Math.sin(time*(.82+speed*.006)+phase)*(8+13*wind)+Math.sin(time*.49+phase)*7
       const left=x*width+wave-this.drift*speed
-      const px=Math.floor((left%width+width)%width)+(glass?654:0)
-      const py=Math.floor((y*height+time*speed)%height)+(glass?95:-54)
-      const size=layer+(glass?1:2)
+      const px=Math.floor((left%width+width)%width)+area.x
+      const py=Math.floor((y*height+time*speed)%height)+area.y
+      const size=layer+area.size
       const fade=Math.min(1,density-i)
-      ctx.globalAlpha=fade*(glass ? .68 : .88)*(.52+layer*.21+.06*Math.sin(phase+time*2))
+      ctx.globalAlpha=fade*area.opacity*(.52+layer*.21+.06*Math.sin(phase+time*2))
       ctx.fillStyle=layer===0?'#99b6df':layer===1?'#c5e1fc':'#f3faff'
       ctx.fillRect(px,py,size,size)
       if(layer===2 && phase<2) {

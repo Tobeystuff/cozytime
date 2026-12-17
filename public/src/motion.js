@@ -1,9 +1,10 @@
 'use strict'
 
-// One clock for the cabin. Rendering can sleep while Web Audio keeps playing.
+// One clock across environments. Rendering can sleep while audio keeps playing.
 class SceneMotion {
-  constructor(paint) {
+  constructor(paint,winter) {
     this.paint = paint
+    this.winter = winter
     this.motion = matchMedia('(prefers-reduced-motion: reduce)')
     this.reduced = this.motion.matches
     this.time = Math.random()*60

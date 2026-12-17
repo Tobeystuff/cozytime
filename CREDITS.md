@@ -15,3 +15,5 @@ The [prepared MP3 excerpts](https://github.com/graphoflife/meditation-sounds/tre
 The one-shot cat sound uses [Cat Purring by Worldsday](https://freesound.org/people/Worldsday/sounds/449926/) under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The bundled `cat-purr` is a 4.25-second filtered excerpt with gentle fades.
 
 The cabin and control artwork use the project owner's supplied planning reference. The audio dedication applies only to the listed recordings.
+
+“Last Light” is an original instrumental written for the Firewatch Tower radio. The eight-bar score, synthesized instruments and room reflections are in [artwork/radio.cjs](artwork/radio.cjs). No external music samples are used.

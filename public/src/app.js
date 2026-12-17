@@ -1,15 +1,7 @@
 'use strict'
 
-const environment = cabinEnvironment
-const tracks = environment.sounds
-const preferences = new MixPreferences(environment)
-const scene = environment.createScene(document.querySelector('canvas'), preferences, file => {
-  if (!mix.master.muted) engine.playOnce(file, mix.master.volume / 100)
-})
-scene.load().catch(error => {
-  console.error(error)
-  document.querySelector('.stage').textContent = 'Could not load this scene. Keep the assets folder next to index.html.'
-})
+const tracks = sharedSoundscape.sounds
+const preferences = new MixPreferences(sharedSoundscape)
 
 const desk = document.querySelector('main')
 const channels = desk.querySelector('.channels')
@@ -34,22 +26,35 @@ function save() {
   }
 }
 
-const engine = new AmbientEngine(tracks, id => {
-  if (id) {
+const engine = new AmbientEngine({...tracks, radio:radioTrack}, id => {
+  if (id === 'radio') {
+    scene.active?.radio?.set(false)
+    inform('The radio could not play. Tap the radio to retry.')
+    syncAudio()
+  } else if (id) {
     mix[id].selected = false
     inform(controls.get(id).label + ' could not load. Check the audio files and tap its icon to retry.')
     if (!ids.some(key => mix[key].selected)) started = false
   } else {
     started = false
+    scene.active?.radio?.set(false)
     inform('Audio is unavailable. Allow sound in this browser and try again.')
   }
   render()
 })
-engine.onAccent = (id, clock, time) => scene.onAccent?.(id, clock, time)
+const scene = new SceneHost(desk.querySelector('.stage'), sceneRegistry, preferences, file => {
+  if (!mix.master.muted) engine.playOnce(file, mix.master.volume / 100)
+}, inform)
+engine.onAccent = (id, clock, time) => scene.onAccent(id, clock, time)
+scene.onRadioChange = () => {
+  syncAudio()
+  render()
+  scene.motion.lightChanged()
+}
 
 const controls = new Map()
-const precipitation = environment.precipitation
-const winter = scene.weather?.winter
+const precipitation = sharedSoundscape.precipitation
+const winter = scene.winter
 channels.style.setProperty('--count', ids.length)
 for (const id of ids) {
   const root = document.createElement('div')
@@ -67,7 +72,8 @@ function render() {
   for (const [id, control] of controls) {
     if (control.modeButton) control.showWeather(winter.snowing)
     if (id === precipitation && winter?.snowing) control.render(winter.state, true)
-    else control.render(mix[id], started && (id === 'master' || mix[id].selected))
+    else if (id === 'master') control.render(mix[id], started || !!scene.active?.radio?.playing)
+    else control.render(mix[id], started && mix[id].selected)
   }
   // Preview the selected mix silently on open. The master controls output
   // only. Weather and fire track their own channel settings.
@@ -84,9 +90,17 @@ function channelLevels() {
   return levels
 }
 
-function applyMix() {
+// The radio shares master gain and mute, but never resumes the saved mix
+// or writes a playback preference for a future visit.
+function syncAudio() {
   const master = mix.master
-  engine.mix(started ? channelLevels() : {}, master.muted ? 0 : master.volume / 100)
+  const levels = started ? channelLevels() : {}
+  if (scene.active?.radio?.playing) levels.radio = 1
+  engine.mix(levels, master.muted ? 0 : master.volume / 100)
+}
+
+function applyMix() {
+  syncAudio()
   render()
   save()
 }
@@ -101,7 +115,7 @@ function interact(id, value) {
     return
   }
   const state = mix[id]
-  if (id === 'master' && !started && button) {
+  if (id === 'master' && !started && !scene.active?.radio?.playing && button) {
     // Explicit resume. No other gesture restores every channel.
     if (!Object.values(channelLevels()).some(level => level > 0)) {
       inform('Choose a sound using its icon or slider.')
@@ -109,7 +123,7 @@ function interact(id, value) {
     }
     started = true
     state.muted = false
-    if (!state.volume) state.volume = environment.masterVolume || 42
+    if (!state.volume) state.volume = sharedSoundscape.masterVolume || 42
   } else {
     if (id !== 'master' && !started) {
       // A single channel can be auditioned without starting its neighbors.
@@ -119,7 +133,7 @@ function interact(id, value) {
     if (button) {
       const canMute = (id === 'master' || state.selected) && state.volume > 0
       state.muted = canMute && !state.muted
-      if (!state.volume) state.volume = id === 'master' ? environment.masterVolume || 42 : 50
+      if (!state.volume) state.volume = id === 'master' ? sharedSoundscape.masterVolume || 42 : 50
     } else {
       state.volume = value
       state.muted = false
@@ -129,19 +143,21 @@ function interact(id, value) {
   applyMix()
 }
 
-mountSettings(desk, mix.showValues, checked => {
+mountSettings(desk, scene, mix.showValues, checked => {
   mix.showValues = checked
   save()
 }, () => {
   const showValues = mix.showValues
   mix = preferences.defaults()
-  winter?.change({volume:100, muted:false})
+  scene.active?.radio?.set(false)
+  winter?.change({volume:0, muted:false})
   mix.showValues = showValues
   started = false
   applyMix()
 })
 
 window.addEventListener('pagehide', () => {
+  scene.active?.radio?.set(false)
   scene.pause()
   engine.close()
   started = false
@@ -149,3 +165,4 @@ window.addEventListener('pagehide', () => {
 })
 window.addEventListener('pageshow', () => scene.resume())
 render()
+scene.start()

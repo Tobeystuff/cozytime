@@ -10,16 +10,27 @@
   <link rel="stylesheet" href="src/controls.css">
   <script defer src="src/sprites.js"></script>
   <script defer src="src/framing.js"></script>
+  <script defer src="src/tower-framing.js"></script>
+  <script defer src="src/tower-sprites.js"></script>
+  <script defer src="src/tower-radio.js"></script>
+  <script defer src="src/tower-carpentry.js"></script>
+  <script defer src="src/tower.js"></script>
   <script defer src="src/hearth.js"></script>
   <script defer src="src/lights.js"></script>
+  <script defer src="src/tower-lights.js"></script>
   <script defer src="src/forest.js"></script>
   <script defer src="src/snowpack.js"></script>
   <script defer src="src/winter.js"></script>
   <script defer src="src/weather.js"></script>
+  <script defer src="src/tower-geometry.js"></script>
+  <script defer src="src/tower-snow.js"></script>
+  <script defer src="src/tower-weather.js"></script>
+  <script defer src="src/tower-stove.js"></script>
   <script defer src="src/motion.js"></script>
   <script defer src="src/companion.js"></script>
   <script defer src="src/scene.js"></script>
   <script defer src="src/cabin.js"></script>
+  <script defer src="src/environments.js"></script>
   <script defer src="src/recordings.js"></script>
   <script defer src="src/audio.js"></script>
   <script defer src="src/preferences.js"></script>
@@ -29,12 +40,7 @@
 </head>
 <body>
   <main aria-label="Ambient Pixel World">
-    <div class="stage">
-      <div class="cabin">
-        <canvas width="1536" height="866" role="img"
-          aria-label="Timber cabin with a stone fireplace, bookcase, plaid-covered armchair and windows looking down onto the forest floor."></canvas>
-      </div>
-    </div>
+    <div class="stage"></div>
     <div class="desk">
       <div id="notice" role="status" hidden></div>
       <section class="channels" aria-label="Sound controls"></section>
@@ -43,11 +49,20 @@
         <button id="settings" class="icon" aria-label="Settings" aria-expanded="false" aria-controls="panel" title="Settings">
           <img alt="" src="assets/controls/settings.png">
         </button>
+        <button id="visibility" type="button" class="icon" aria-label="Hide UI" title="Hide UI">
+          <svg aria-hidden="true" viewBox="0 0 20 16" fill="currentColor" shape-rendering="crispEdges">
+            <path fill-rule="evenodd" d="M0 7h2V5h2V3h3V2h6v1h3v2h2v2h2v2h-2v2h-2v2h-3v1H7v-1H4v-2H2V9H0zM3 7v2h2v2h3v1h4v-1h3V9h2V7h-2V5h-3V4H8v1H5v2z"/>
+            <path d="M8 5h4v1h1v4h-1v1H8v-1H7V6h1z"/>
+            <path fill="#111628" d="M8 6h2v2H8z"/>
+          </svg>
+        </button>
         <section id="panel" aria-labelledby="heading" hidden>
           <div class="panel-top">
             <h2 id="heading">Settings</h2>
             <button type="button" class="close" aria-label="Close settings">×</button>
           </div>
+          <div class="scene-label" id="environment-label">Environment</div>
+          <div class="scene-options" role="group" aria-labelledby="environment-label"></div>
           <div class="master-label">Master volume</div>
           <div class="master"></div>
           <label><input id="percentages" type="checkbox"> Show volume percentages</label>

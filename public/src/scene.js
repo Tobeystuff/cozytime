@@ -3,16 +3,15 @@
 // All sprites share one integer coordinate space. CSS scales the finished
 // canvas once, so adjoining outlines never acquire seams on resize.
 class CabinScene {
-  constructor(canvas, entries, preferences, onPet) {
+  constructor(canvas, {assets, snow}, {preferences, motion, winter, playEffect}) {
     this.context = canvas.getContext('2d')
     this.context.imageSmoothingEnabled = false
     this.hearth = new Hearth()
-    this.weather = new CabinWeather(preferences)
-    this.motion = new SceneMotion((...args) => this.draw(...args))
-    this.motion.winter = this.weather.winter
+    this.weather = new CabinWeather(winter, snow)
+    this.motion = motion
     this.lights = new CabinLights(canvas, this.weather.glass, () => this.motion.lightChanged())
-    this.companion = new CabinCompanion(canvas, preferences, this.motion, onPet)
-    this.layers = entries.map(([name, x, y]) => {
+    this.companion = new CabinCompanion(canvas, preferences, motion, () => playEffect('cat-purr'))
+    this.layers = assets.map(([name, x, y]) => {
       const sprite = new Image()
       sprite.src = 'assets/cabin/' + name + '.png'
       return { name, sprite, x, y }
@@ -28,18 +27,16 @@ class CabinScene {
     this.base.width = this.context.canvas.width
     this.base.height = this.context.canvas.height
     this.compose()
-    this.motion.start()
-    this.context.canvas.dataset.ready = 'true'
   }
 
-  setLevels(levels) { this.motion.setLevels(levels) }
-  pause() { this.motion.pause() }
-  resume() { this.motion.resume() }
-  onAccent(id, clock, time) {
-    if (id !== 'thunderstorm') return
-    this.weather.strike()
-    this.motion.cueStorm(clock, time)
+  leave() {
+    this.weather.pack=null
+    // A discovery is permanent, even if the user left during the leap.
+    this.companion.elapsed=this.companion.duration
   }
+
+  strike() { this.weather.strike() }
+  get thumbnail() { return this.base }
 
   compose() {
     const ctx = this.base.getContext('2d')
@@ -85,7 +82,10 @@ class CabinScene {
 
   draw(time, levels, flash, dt = 0) {
     const ctx = this.context
-    const base=this.weather.winter.update(this.base,dt,this.motion.reduced,levels.wind)
+    const coverage=this.weather.winter.state.coverage
+    if(coverage>0) this.weather.pack ??= new Snowpack()
+    else this.weather.pack=null
+    const base=this.weather.pack?.compose(this.base,coverage) ?? this.base
     ctx.drawImage(base, 0, 0)
     ctx.save()
     ctx.translate(0,54)

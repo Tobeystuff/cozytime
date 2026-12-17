@@ -52,7 +52,7 @@ class AudioChannel {
     const generation = ++this.generation
     this.loading = true
     try {
-      const loop = await this.engine.library.get(this.track.file)
+      const loop = await this.engine.library.get(this.track.file, true, this.track.loopSeconds)
       if (generation !== this.generation || !this.level) return
       const source = this.context.createBufferSource()
       source.buffer = loop.buffer
@@ -61,7 +61,8 @@ class AudioChannel {
       source.loopEnd = loop.end
       source.connect(this.bed)
       this.source = source
-      source.start(0, loop.start + Math.random() * (loop.end - loop.start))
+      const offset = this.track.loopSeconds ? 0 : Math.random() * (loop.end - loop.start)
+      source.start(0, loop.start + offset)
       fadeGain(this.bus, this.level)
       if (this.track.accents?.files.length) this.scheduleAccent(generation, true)
     } catch (error) {

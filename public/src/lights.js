@@ -1,19 +1,16 @@
 'use strict'
 
-// Fixture positions use cabin coordinates, independent of screen scaling.
-// Only the two transparent buttons participate in input and keyboard focus.
-class CabinLights {
-  constructor(canvas, glass, invalidate) {
-    this.interior=new Path2D()
-    this.interior.rect(0,-54,1536,866)
-    this.interior.addPath(glass)
-    this.halo = lightMap(116, [[0,'#ffdc90c0'],[.2,'#ffae3955'],[1,'#fc5c0000']])
-    this.ambient = lightMap(650, [[0,'#09162bc4'],[.56,'#09152db0'],[.88,'#0b133147'],[1,'#10142c00']])
-    this.candle = this.makeSwitch(canvas, invalidate, 'Candle',657,231,46,74)
-    this.lantern = this.makeSwitch(canvas, invalidate, 'Lantern',1173,419,78,122)
+// Buttons follow the canvas when the scene scales or the controls are hidden.
+class FixtureLights {
+  constructor(canvas, invalidate, offsetY=0) {
+    this.canvas = canvas
+    this.invalidate = invalidate
+    this.offsetY = offsetY
+    this.fixtures = []
   }
 
-  makeSwitch(canvas, invalidate, name, x, y, w, h) {
+  makeSwitch(name, x, y, w, h) {
+    const {canvas} = this
     const light={target:1,level:1}
     const button=document.createElement('button')
     button.className='fixture'
@@ -21,23 +18,37 @@ class CabinLights {
     button.setAttribute('aria-label',name)
     button.setAttribute('aria-pressed','true')
     button.style.left=x/canvas.width*100+'%'
-    button.style.top=(y+54)/canvas.height*100+'%'
+    button.style.top=(y+this.offsetY)/canvas.height*100+'%'
     button.style.width=w/canvas.width*100+'%'
     button.style.height=h/canvas.height*100+'%'
     button.addEventListener('click',()=>{
       light.target=1-light.target
       button.setAttribute('aria-pressed',String(Boolean(light.target)))
-      invalidate()
+      this.invalidate()
     })
     canvas.parentElement.append(button)
+    this.fixtures.push(light)
     return light
   }
 
   update(dt,reduced) {
-    for (const light of [this.candle,this.lantern]) {
+    for (const light of this.fixtures) {
       const delta=light.target-light.level
       light.level+=reduced || Math.abs(delta)<.002 ? delta : delta*(1-Math.exp(-dt*17))
     }
+  }
+}
+
+class CabinLights extends FixtureLights {
+  constructor(canvas, glass, invalidate) {
+    super(canvas, invalidate, 54)
+    this.interior=new Path2D()
+    this.interior.rect(0,-54,1536,866)
+    this.interior.addPath(glass)
+    this.halo = lightMap(116, [[0,'#ffdc90c0'],[.2,'#ffae3955'],[1,'#fc5c0000']])
+    this.ambient = lightMap(650, [[0,'#09162bc4'],[.56,'#09152db0'],[.88,'#0b133147'],[1,'#10142c00']])
+    this.candle = this.makeSwitch('Candle',657,231,46,74)
+    this.lantern = this.makeSwitch('Lantern',1173,419,78,122)
   }
 
   // Remove baked warmth along the grain of each surface. The original
