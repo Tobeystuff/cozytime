@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111628">
+  <title>Ambient Pixel World</title>
+  <link rel="icon" href="assets/controls/fireplace.png">
+  <link rel="stylesheet" href="src/layout.css">
+  <link rel="stylesheet" href="src/controls.css">
+  <script defer src="src/sprites.js"></script>
+  <script defer src="src/framing.js"></script>
+  <script defer src="src/hearth.js"></script>
+  <script defer src="src/lights.js"></script>
+  <script defer src="src/forest.js"></script>
+  <script defer src="src/snowpack.js"></script>
+  <script defer src="src/winter.js"></script>
+  <script defer src="src/weather.js"></script>
+  <script defer src="src/motion.js"></script>
+  <script defer src="src/companion.js"></script>
+  <script defer src="src/scene.js"></script>
+  <script defer src="src/cabin.js"></script>
+  <script defer src="src/recordings.js"></script>
+  <script defer src="src/audio.js"></script>
+  <script defer src="src/preferences.js"></script>
+  <script defer src="src/controls.js"></script>
+  <script defer src="src/settings.js"></script>
+  <script defer src="src/app.js"></script>
+</head>
+<body>
+  <main aria-label="Ambient Pixel World">
+    <div class="stage">
+      <div class="cabin">
+        <canvas width="1536" height="866" role="img"
+          aria-label="Timber cabin with a stone fireplace, bookcase, plaid-covered armchair and windows looking down onto the forest floor."></canvas>
+      </div>
+    </div>
+    <div class="desk">
+      <div id="notice" role="status" hidden></div>
+      <section class="channels" aria-label="Sound controls"></section>
+    </div>
+    <div class="preferences">
+        <button id="settings" class="icon" aria-label="Settings" aria-expanded="false" aria-controls="panel" title="Settings">
+          <img alt="" src="assets/controls/settings.png">
+        </button>
+        <section id="panel" aria-labelledby="heading" hidden>
+          <div class="panel-top">
+            <h2 id="heading">Settings</h2>
+            <button type="button" class="close" aria-label="Close settings">×</button>
+          </div>
+          <div class="master-label">Master volume</div>
+          <div class="master"></div>
+          <label><input id="percentages" type="checkbox"> Show volume percentages</label>
+          <button type="button" class="reset">Reset sliders</button>
+        </section>
+    </div>
+  </main>
+  <template id="control">
+    <button class="icon mute" type="button" aria-pressed="false">
+      <img alt="" draggable="false">
+    </button>
+    <div class="slider">
+      <div class="track" aria-hidden="true">
+        <div class="art"><span></span></div>
+      </div>
+      <div class="travel" aria-hidden="true"><div class="handle"></div></div>
+      <input type="range" min="0" max="100" step="1" autocomplete="off">
+      <span class="value" aria-hidden="true"></span>
+    </div>
+  </template>
+</body>
+</html>

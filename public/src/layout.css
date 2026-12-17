@@ -1,0 +1,137 @@
+* { box-sizing: border-box }
+:root {
+  color-scheme: dark;
+  background: #111628;
+  color: #e6deff;
+  font: 16px system-ui, sans-serif;
+  --frame: min(89vw, 137svh);
+}
+body, h2 { margin: 0 }
+body {
+  min-height: 100svh;
+  background: linear-gradient(#0b1124 0%, #101b37 28%, #0b1225 56%, #111628 70%);
+}
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100svh;
+  min-height: 260px;
+  overflow: clip;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) max(28px, 4svh, env(safe-area-inset-bottom)) env(safe-area-inset-left);
+}
+.stage {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  container-type: size;
+}
+.cabin {
+  position: relative;
+  /* Always contain the full height. Only peripheral forest can leave
+     the screen, with a minimum 2% margin outside the edge of the deck. */
+  width: min(136cqw, calc(100cqh * 1536 / 866));
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
+}
+button.fixture {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 36px;
+  min-height: 40px;
+  border-radius: 40%;
+  background: transparent;
+}
+.desk {
+  width: var(--frame);
+  max-width: 100%;
+  flex: none;
+  container-type: inline-size;
+  background: radial-gradient(ellipse at 50% 46%, #0a0d1ea6, transparent 74%);
+}
+.channels {
+  padding: .36cqw 2.865cqw 0;
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  gap: 1.86cqw;
+}
+.preferences {
+  position: fixed;
+  top: max(env(safe-area-inset-top), clamp(10px, 2.4vh, 30px));
+  right: max(env(safe-area-inset-right), clamp(12px, 2vw, 36px));
+  z-index: 4;
+}
+.preferences #settings { width: 44px; height: 44px; filter: drop-shadow(0 2px 4px #05081a) }
+.preferences #settings img { width: clamp(29px, 2.45vw, 39px) }
+.preferences #settings:hover, .preferences #settings[aria-expanded=true] { filter: brightness(1.3) }
+.master-label { margin: 16px 0 2px; color: #d3caef; font-size: 14px }
+.master {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin: 0 10px 24px -4px;
+}
+#panel {
+  container-type: inline-size;
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  top: calc(100% + 8px);
+  width: min(308px, 92vw);
+  max-height: calc(100svh - 76px - env(safe-area-inset-top));
+  overflow: auto;
+  padding: 14px 18px 18px;
+  font-size: 15px;
+  background: #191b33;
+  border: 2px solid #625b89;
+  border-radius: 14px;
+  box-shadow: 0 0 0 3px #070914, 0 10px 24px #04051488;
+}
+.panel-top, #panel label { display: flex; align-items: center; gap: 10px }
+h2 { font-size: 17px; font-weight: 600 }
+.close { margin-left: auto; font-size: 24px; width: 32px; height: 32px; border-radius: 6px }
+#panel label { cursor: pointer; margin: 12px 0 18px; min-height: 32px }
+#percentages { width: 18px; height: 18px; margin: 0; accent-color: #b6a4ff }
+.reset { font-size: 14px; padding: 10px 14px; background: #38385e; width: 100%; border-radius: 8px }
+#panel button:hover { background: #524d80 }
+@media (max-aspect-ratio: 13/10) {
+  :root { --frame: 93vw }
+  main { justify-content: center; gap: min(5svh, 6vw) }
+  .stage { max-height: 76.68vw }
+}
+@media (max-aspect-ratio: 5/6) {
+  .desk { width: min(94vw, 82svh) }
+  .channels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(14px, 4cqw, 28px) 4cqw;
+    padding: 0 5cqw;
+  }
+}
+@media (max-height: 640px) and (orientation: landscape) {
+  :root { --frame: min(94vw, 136svh) }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  main { padding-bottom: max(3svh, env(safe-area-inset-bottom)) }
+}
+@media (max-height: 355px) and (orientation: landscape) {
+  :root { --frame: min(94vw, 129svh) }
+}
+@media (max-aspect-ratio: 3/5) and (min-height: 740px) and (max-width: 540px) {
+  main { gap: 1.2svh }
+  .channels {
+    --pill: clamp(42vw, calc(77svh - 64vw - 185px - env(safe-area-inset-bottom) - env(safe-area-inset-top)), 69vw);
+    grid-template-columns: var(--pill);
+    justify-content: center;
+    row-gap: 1.6svh;
+  }
+  .channels .channel { grid-template-rows: 40px auto }
+  .channels .channel .slider { --hit: calc(.218 * var(--pill)) }
+  .channels .channel .icon img { width: 31px }
+}

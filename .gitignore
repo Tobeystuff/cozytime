@@ -1,0 +1,43 @@
+# Local configuration, credentials and hosting metadata
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+.netrc
+.vercel/
+
+# Development dependencies and generated output
+node_modules/
+.cache/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+*.log
+*.tmp
+*.bak
+*.map
+
+# Local artwork, recordings, previews and previous releases
+/work/
+/outputs/
+/tools/
+/previews/
+*.psd
+*.aseprite
+*.docx
+*.zip
+*.mp4
+*.mp3
+*.wav
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini

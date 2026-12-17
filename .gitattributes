@@ -1,0 +1,6 @@
+# Keep the tested static payload byte-identical across checkouts.
+public/** -text
+*.png binary
+public/assets/audio/*.js binary
+*.md text eol=lf
+*.json text eol=lf
